@@ -1,7 +1,7 @@
 from flask import Flask, render_template, request, redirect, url_for, session,send_file
 from certificate_generator import generate_certificate  # Import the certificate generation function
 
-app = Flask(__name__)
+app = Flask(__name__, template_folder='.')
 app.secret_key = 'your_secret_key'  # Change this to a secure random string
 
 # Mock data for users, tournaments, registrations, schedules, rules, and winners
@@ -104,7 +104,7 @@ def login():
             return redirect(url_for('home'))
         else:
             return 'Invalid credentials, please try again.'
-    return render_template('login.html')
+    return render_template('Login.html')
 
 # Logout route
 @app.route('/logout')
@@ -115,13 +115,13 @@ def logout():
 # Tournaments route
 @app.route('/tournaments')
 def view_tournaments():
-    return render_template('tournaments.html', tournaments=tournaments)
+    return render_template('Tournaments.html', tournaments=tournaments)
 
 @app.route('/tournament/<tournament_name>')
 def tournament_details(tournament_name):
     tournament = next((t for t in tournaments if t['name'] == tournament_name), None)
     if tournament:
-        return render_template('tournament_details.html', tournament=tournament, user=session.get('user'))
+        return render_template("Tournament's Details.html", tournament=tournament, user=session.get('user'))
     return 'Tournament not found.', 404
 
 @app.route('/sport/<sport>')
@@ -132,7 +132,7 @@ def sport_details(sport):
 
     schedule = schedules.get(sport, [])
     rules = rules_and_regulations.get(sport, 'No rules available.')
-    return render_template('sport_details.html', sport=sport, schedule=schedule, rules=rules, sport_status=sport_info['status'], user=session.get('user'))
+    return render_template("sport's detail.html", sport=sport, schedule=schedule, rules=rules, sport_status=sport_info['status'], user=session.get('user'))
 
 @app.route('/register/<sport>', methods=['GET', 'POST'])
 def register(sport):
@@ -146,7 +146,7 @@ def register(sport):
             registrations[sport].append({'username': username, 'player_name': player_name})
         return redirect(url_for('view_schedule', sport=sport))
 
-    return render_template('register.html', sport=sport)
+    return render_template('registration.html', sport=sport)
 
 @app.route('/schedule/<sport>')
 def view_schedule(sport):
@@ -174,7 +174,7 @@ def manage_schedule(sport):
             schedules.setdefault(sport, []).append({'match': match, 'date': date, 'time': time})
         return redirect(url_for('view_schedule', sport=sport))
 
-    return render_template('manage_schedule.html', sport=sport)
+    return render_template('management_schedule.html', sport=sport)
 
 @app.route('/generate_certificate/<sport>')
 def generate_certificate_route(sport):

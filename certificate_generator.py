@@ -1,4 +1,5 @@
 import os
+import tempfile
 from reportlab.lib.pagesizes import letter
 from reportlab.lib import colors
 from reportlab.lib.units import inch
@@ -8,7 +9,7 @@ from reportlab.pdfgen import canvas
 
 def generate_certificate(winner_details):
     # Define the filename and path
-    dir_path = r'c:\Users\KRRISH\OneDrive\Desktop\PYTHON TUTORIAL'
+    dir_path = os.path.join(tempfile.gettempdir(), 'certificates')
     if not os.path.exists(dir_path):
         os.makedirs(dir_path)  # Create the directory if it does not exist
     
