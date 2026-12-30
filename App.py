@@ -176,6 +176,9 @@ def view_teams():
     selected_sport = request.args.get('sport', '').strip()
     selected_team = request.args.get('team', '').strip()
     query = request.args.get('q', '').strip()
+    show_all = request.args.get('show', '') == 'all'
+    page = max(1, request.args.get('page', 1, type=int))
+    per_page = 50
 
     conn = get_db()
     try:
@@ -194,21 +197,35 @@ def view_teams():
             sql += ' AND (LOWER(name) LIKE ? OR LOWER(team_name) LIKE ? OR LOWER(role) LIKE ?)'
             like_q = f'%{query.lower()}%'
             params.extend([like_q, like_q, like_q])
-        sql += ' ORDER BY id DESC'
+        sql += ' ORDER BY id ASC'
 
         all_matching = [dict(r) for r in conn.execute(sql, params).fetchall()]
     finally:
         conn.close()
 
+    total_matching = len(all_matching)
+    if show_all:
+        paged_players = all_matching
+        total_pages = 1
+        page = 1
+    else:
+        total_pages = max(1, (total_matching + per_page - 1) // per_page)
+        page = min(page, total_pages)
+        start = (page - 1) * per_page
+        paged_players = all_matching[start:start + per_page]
+
     return render_template(
         'teams.html',
         teams=filtered_teams,
         all_teams=all_teams,
-        players=all_matching[:100],
-        filtered_player_count=len(all_matching),
+        players=paged_players,
+        filtered_player_count=total_matching,
         selected_sport=selected_sport,
         selected_team=selected_team,
         query=query,
+        page=page,
+        total_pages=total_pages,
+        show_all=show_all,
     )
 
 

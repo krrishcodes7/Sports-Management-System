@@ -62,6 +62,13 @@
 
 <div class="section-header">
     <h2>Players (Showing {{ players|length }} of {{ filtered_player_count }} matching)</h2>
+    <div class="btn-row">
+        {% if not show_all and filtered_player_count > 50 %}
+            <a class="btn" href="{{ url_for('view_teams', sport=selected_sport, team=selected_team, q=query, show='all') }}">Show All {{ filtered_player_count }}</a>
+        {% elif show_all %}
+            <a class="btn" href="{{ url_for('view_teams', sport=selected_sport, team=selected_team, q=query, page=1) }}">Paginate (50/page)</a>
+        {% endif %}
+    </div>
 </div>
 <div class="table-wrap">
     <table>
@@ -93,4 +100,16 @@
         </tbody>
     </table>
 </div>
+
+{% if not show_all and total_pages > 1 %}
+<div class="btn-row" style="margin-top:1rem; justify-content:center; align-items:center;">
+    {% if page > 1 %}
+        <a class="btn" href="{{ url_for('view_teams', sport=selected_sport, team=selected_team, q=query, page=page-1) }}">&larr; Previous</a>
+    {% endif %}
+    <span style="color:var(--muted); font-size:0.9rem;">Page {{ page }} of {{ total_pages }}</span>
+    {% if page < total_pages %}
+        <a class="btn" href="{{ url_for('view_teams', sport=selected_sport, team=selected_team, q=query, page=page+1) }}">Next &rarr;</a>
+    {% endif %}
+</div>
+{% endif %}
 {% endblock %}
