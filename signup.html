@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block title %}Sign Up | Sports Tournament Management System{% endblock %}
+
+{% block content %}
+<div class="card" style="max-width:440px; margin:2rem auto;">
+    <h1 style="margin-bottom:0.5rem;">Create Account</h1>
+    <p style="color:var(--muted); margin-bottom:1rem; font-size:0.9rem;">
+        Register a new account to track your tournament registrations.
+    </p>
+
+    {% if error %}
+        <div class="alert alert-error">{{ error }}</div>
+    {% endif %}
+
+    <form action="{{ url_for('signup') }}" method="POST">
+        <div class="form-group">
+            <label for="username">Username</label>
+            <input type="text" id="username" name="username" minlength="3" required>
+        </div>
+        <div class="form-group">
+            <label for="password">Password</label>
+            <input type="password" id="password" name="password" minlength="4" required>
+        </div>
+        <button class="btn btn-primary" type="submit" style="width:100%;">Create Account</button>
+    </form>
+    <p style="margin-top:1rem; font-size:0.9rem; color:var(--muted); text-align:center;">
+        Already have an account? <a href="{{ url_for('login') }}">Login</a>
+    </p>
+</div>
+{% endblock %}
