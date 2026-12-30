@@ -1,0 +1,96 @@
+{% extends "base.html" %}
+{% block title %}Teams &amp; Players | Sports Tournament Management System{% endblock %}
+
+{% block content %}
+<div class="section-header">
+    <div>
+        <h1>Teams &amp; Player Directory</h1>
+        <p style="color:var(--muted);">Managing {{ total_players }}+ players across {{ total_teams }} teams</p>
+    </div>
+    <a class="btn btn-primary" href="{{ url_for('register') }}">+ Register New Player</a>
+</div>
+
+<div class="card">
+    <form method="GET" action="{{ url_for('view_teams') }}" class="form-grid">
+        <div class="form-group" style="margin-bottom:0;">
+            <label for="sport">Filter by Sport</label>
+            <select id="sport" name="sport">
+                <option value="">All Sports</option>
+                {% for s in all_sports %}
+                    <option value="{{ s }}" {% if selected_sport == s %}selected{% endif %}>{{ s }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="form-group" style="margin-bottom:0;">
+            <label for="team">Filter by Team</label>
+            <select id="team" name="team">
+                <option value="">All 20 Teams</option>
+                {% for t in all_teams %}
+                    <option value="{{ t.name }}" {% if selected_team == t.name %}selected{% endif %}>{{ t.name }} ({{ t.sport }})</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="form-group" style="margin-bottom:0;">
+            <label for="q">Search Player / Role</label>
+            <input id="q" name="q" type="text" placeholder="e.g. Aarav or Forward" value="{{ query }}">
+        </div>
+        <div class="btn-row">
+            <button class="btn btn-primary" type="submit">Apply Filter</button>
+            <a class="btn" href="{{ url_for('view_teams') }}">Reset</a>
+        </div>
+    </form>
+</div>
+
+<div class="section-header">
+    <h2>Teams ({{ teams|length }})</h2>
+</div>
+<div class="grid-3" style="margin-bottom:1.5rem;">
+    {% for team in teams %}
+    <div class="card" style="margin-bottom:0;">
+        <div class="section-header" style="margin-bottom:0.4rem;">
+            <h3>{{ team.name }}</h3>
+            <span class="badge badge-completed">{{ team.sport }}</span>
+        </div>
+        <p style="color:var(--muted); font-size:0.9rem;">{{ team.coach }}</p>
+        <p style="font-size:0.9rem; margin:0.4rem 0 0.75rem;">
+            Players: <strong>{{ team.player_count }}</strong> &bull; Record: <strong>{{ team.wins }}W - {{ team.losses }}L</strong>
+        </p>
+        <a class="btn" href="{{ url_for('view_teams', team=team.name) }}">View Roster</a>
+    </div>
+    {% endfor %}
+</div>
+
+<div class="section-header">
+    <h2>Players (Showing {{ players|length }} of {{ filtered_player_count }} matching)</h2>
+</div>
+<div class="table-wrap">
+    <table>
+        <thead>
+            <tr>
+                <th>#</th>
+                <th>Player Name</th>
+                <th>Jersey</th>
+                <th>Team</th>
+                <th>Sport</th>
+                <th>Role</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for p in players %}
+            <tr>
+                <td>{{ p.id }}</td>
+                <td><strong>{{ p.name }}</strong></td>
+                <td>#{{ p.jersey }}</td>
+                <td>{{ p.team }}</td>
+                <td>{{ p.sport }}</td>
+                <td>{{ p.role }}</td>
+            </tr>
+            {% else %}
+            <tr>
+                <td colspan="6" style="text-align:center; color:var(--muted);">No players match your filter.</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

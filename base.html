@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Sports Tournament Management System{% endblock %}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
+</head>
+<body>
+    <header class="navbar">
+        <div class="nav-inner">
+            <a class="brand" href="{{ url_for('home') }}">
+                <span>Sports</span>Arena
+            </a>
+            <button class="nav-toggle" type="button" onclick="document.getElementById('navLinks').classList.toggle('open')">
+                Menu
+            </button>
+            <nav id="navLinks" class="nav-links">
+                <a href="{{ url_for('home') }}">Home</a>
+                <a href="{{ url_for('view_tournaments') }}">Tournaments</a>
+                <a href="{{ url_for('view_teams') }}">Teams ({{ total_teams }})</a>
+                <a href="{{ url_for('all_schedules') }}">Schedules</a>
+                <a href="{{ url_for('view_brackets') }}">Brackets</a>
+                <a href="{{ url_for('view_results') }}">Live Results</a>
+                <a class="cta-link" href="{{ url_for('register') }}">Register</a>
+                {% if user %}
+                    <a href="{{ url_for('logout') }}">Logout ({{ user.username }})</a>
+                {% else %}
+                    <a href="{{ url_for('login') }}">Login</a>
+                {% endif %}
+            </nav>
+        </div>
+    </header>
+
+    <main class="container">
+        {% block content %}{% endblock %}
+    </main>
+
+    <footer>
+        Sports Tournament Management System &bull; {{ total_players }}+ Players across {{ total_teams }} Teams &bull; Built with Python &amp; Flask
+    </footer>
+</body>
+</html>

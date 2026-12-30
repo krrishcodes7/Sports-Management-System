@@ -1,29 +1,45 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Tournaments</title>
-</head>
-<body>
-    <h1>Tournaments</h1>
-    <ul>
-        {% for tournament in tournaments %}
-            <li>
-                <h2>{{ tournament.name }} - {{ tournament.date }}</h2>
-                <p>Winners:</p>
-                <ul>
-                    {% for sport in tournament.sports %}
-                        {% if sport.status == 'completed' %}
-                            <li>{{ sport.name }}: {{ tournament.winners.get(sport.name, 'Not Announced') }}</li>
-                        {% endif %}
-                    {% endfor %}
-                </ul>
-                <a href="{{ url_for('tournament_details', tournament_name=tournament.name) }}">View Details</a>
-            </li>
-        {% endfor %}
-    </ul>
-    <a href="{{ url_for('home') }}">Back to Home</a>
-</body>
-</html>
+{% extends "base.html" %}
+{% block title %}Tournaments | Sports Tournament Management System{% endblock %}
 
+{% block content %}
+<div class="section-header">
+    <h1>Tournaments</h1>
+    <a class="btn" href="{{ url_for('view_brackets') }}">View Brackets &rarr;</a>
+</div>
+
+<div class="grid-2">
+    {% for tournament in tournaments %}
+    <div class="card">
+        <div class="section-header">
+            <h2>{{ tournament.name }}</h2>
+            <span class="match-meta">{{ tournament.date }}</span>
+        </div>
+        <div class="table-wrap" style="margin-bottom:1rem;">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Sport</th>
+                        <th>Status</th>
+                        <th>Winner</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for sport in tournament.sports %}
+                    <tr>
+                        <td><a href="{{ url_for('sport_details', sport=sport.name) }}">{{ sport.name }}</a></td>
+                        <td>
+                            <span class="badge {% if sport.status == 'completed' %}badge-completed{% else %}badge-ongoing{% endif %}">
+                                {{ sport.status }}
+                            </span>
+                        </td>
+                        <td>{{ tournament.winners.get(sport.name, 'In Progress') }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        <a class="btn btn-primary" href="{{ url_for('tournament_details', tournament_name=tournament.name) }}">Open Tournament Details</a>
+    </div>
+    {% endfor %}
+</div>
+{% endblock %}

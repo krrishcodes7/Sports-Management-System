@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+{% block title %}Live Results | Sports Tournament Management System{% endblock %}
+
+{% block content %}
+<div class="section-header">
+    <div>
+        <h1>Live Results &amp; Scoreboard</h1>
+        <p style="color:var(--muted);">Real-time match scores, completed finals, and upcoming fixtures</p>
+    </div>
+    <a class="btn" href="{{ url_for('view_brackets') }}">View Brackets &rarr;</a>
+</div>
+
+<div class="tabs">
+    <a class="tab {% if not status_filter %}active{% endif %}" href="{{ url_for('view_results') }}">All Matches</a>
+    <a class="tab {% if status_filter == 'LIVE' %}active{% endif %}" href="{{ url_for('view_results', status='LIVE') }}">Live</a>
+    <a class="tab {% if status_filter == 'COMPLETED' %}active{% endif %}" href="{{ url_for('view_results', status='COMPLETED') }}">Completed</a>
+    <a class="tab {% if status_filter == 'UPCOMING' %}active{% endif %}" href="{{ url_for('view_results', status='UPCOMING') }}">Upcoming</a>
+</div>
+
+<div class="grid-2">
+    {% for match in results %}
+    <div class="card" style="margin-bottom:0;">
+        <div class="section-header" style="margin-bottom:0.65rem;">
+            <div>
+                <h3>{{ match.sport }} &bull; {{ match.round }}</h3>
+                <span class="match-meta">{{ match.venue }}</span>
+            </div>
+            {% if match.status == 'LIVE' %}
+                <span class="badge badge-live"><span class="pulse-dot"></span> LIVE</span>
+            {% elif match.status == 'COMPLETED' %}
+                <span class="badge badge-completed">Completed</span>
+            {% else %}
+                <span class="badge badge-upcoming">Upcoming</span>
+            {% endif %}
+        </div>
+
+        <div class="bracket-match">
+            <div class="bracket-team">
+                <span>{{ match.team1 }}</span>
+                <strong>{{ match.score1 }}</strong>
+            </div>
+            <div class="bracket-team">
+                <span>{{ match.team2 }}</span>
+                <strong>{{ match.score2 }}</strong>
+            </div>
+        </div>
+
+        {% if user and user.access_level == 'admin' %}
+        <form method="POST" action="{{ url_for('update_result', match_id=match.id) }}" class="form-grid" style="margin-top:0.75rem;">
+            <div class="form-group" style="margin-bottom:0;">
+                <label>{{ match.team1 }} Score</label>
+                <input type="text" name="score1" value="{{ match.score1 }}" required>
+            </div>
+            <div class="form-group" style="margin-bottom:0;">
+                <label>{{ match.team2 }} Score</label>
+                <input type="text" name="score2" value="{{ match.score2 }}" required>
+            </div>
+            <div class="form-group" style="margin-bottom:0;">
+                <label>Status</label>
+                <select name="status">
+                    <option value="LIVE" {% if match.status == 'LIVE' %}selected{% endif %}>LIVE</option>
+                    <option value="COMPLETED" {% if match.status == 'COMPLETED' %}selected{% endif %}>COMPLETED</option>
+                    <option value="UPCOMING" {% if match.status == 'UPCOMING' %}selected{% endif %}>UPCOMING</option>
+                </select>
+            </div>
+            <button class="btn btn-primary" type="submit">Update Score</button>
+        </form>
+        {% endif %}
+    </div>
+    {% endfor %}
+</div>
+{% endblock %}

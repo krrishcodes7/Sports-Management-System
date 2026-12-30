@@ -1,19 +1,99 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Home</title>
-</head>
-<body>
-    <h1>Welcome to College Sports Management</h1>
-    {% if user %}
-        <p>Hello, {{ user.username }}! You are logged in as {{ user.access_level }}.</p>
-        <a href="{{ url_for('view_tournaments') }}">View Tournaments</a><br>
-        <a href="{{ url_for('logout') }}">Logout</a>
-    {% else %}
-        <a href="{{ url_for('login') }}">Login</a>
-    {% endif %}
-</body>
-</html>
+{% extends "base.html" %}
+{% block title %}Home | Sports Tournament Management System{% endblock %}
 
+{% block content %}
+<section class="hero">
+    <h1>Sports Tournament Management System</h1>
+    <p>
+        Manage player &amp; team registrations, match schedules, knockout brackets, and live tournament results
+        across {{ total_teams }} teams and {{ total_players }}+ athletes on desktop and mobile.
+    </p>
+    <div class="btn-row">
+        <a class="btn btn-primary" href="{{ url_for('register') }}">Register Player / Team</a>
+        <a class="btn" href="{{ url_for('view_brackets') }}">View Brackets</a>
+        <a class="btn" href="{{ url_for('view_results') }}">Live Results</a>
+        <a class="btn" href="{{ url_for('view_teams') }}">Browse {{ total_teams }} Teams</a>
+    </div>
+</section>
+
+<section class="stats-grid">
+    <div class="stat-card">
+        <div class="stat-value">{{ total_players }}+</div>
+        <div class="stat-label">Registered Players</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-value">{{ total_teams }}</div>
+        <div class="stat-label">Competing Teams</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-value">{{ all_sports|length }}</div>
+        <div class="stat-label">Active Sports</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-value">{{ live_count }}</div>
+        <div class="stat-label">Matches Live Now</div>
+    </div>
+</section>
+
+<section class="grid-2">
+    <div class="card">
+        <div class="section-header">
+            <h2>Live &amp; Recent Results</h2>
+            <a href="{{ url_for('view_results') }}">All Results &rarr;</a>
+        </div>
+        {% for match in live_results %}
+        <div class="bracket-match">
+            <div class="section-header" style="margin-bottom:0.4rem;">
+                <strong>{{ match.sport }} &bull; {{ match.round }}</strong>
+                {% if match.status == 'LIVE' %}
+                    <span class="badge badge-live"><span class="pulse-dot"></span> LIVE</span>
+                {% elif match.status == 'COMPLETED' %}
+                    <span class="badge badge-completed">Completed</span>
+                {% else %}
+                    <span class="badge badge-upcoming">Upcoming</span>
+                {% endif %}
+            </div>
+            <div class="bracket-team">
+                <span>{{ match.team1 }}</span>
+                <strong>{{ match.score1 }}</strong>
+            </div>
+            <div class="bracket-team">
+                <span>{{ match.team2 }}</span>
+                <strong>{{ match.score2 }}</strong>
+            </div>
+            <div class="match-meta">Venue: {{ match.venue }}</div>
+        </div>
+        {% endfor %}
+    </div>
+
+    <div class="card">
+        <div class="section-header">
+            <h2>Tournaments</h2>
+            <a href="{{ url_for('view_tournaments') }}">View All &rarr;</a>
+        </div>
+        {% for tournament in tournaments %}
+        <div class="bracket-match">
+            <div class="section-header" style="margin-bottom:0.35rem;">
+                <h3>{{ tournament.name }}</h3>
+                <span class="match-meta">{{ tournament.date }}</span>
+            </div>
+            <p class="match-meta" style="margin-bottom:0.6rem;">
+                Sports:
+                {% for s in tournament.sports %}{{ s.name }}{% if not loop.last %}, {% endif %}{% endfor %}
+            </p>
+            <a class="btn" href="{{ url_for('tournament_details', tournament_name=tournament.name) }}">Open Tournament</a>
+        </div>
+        {% endfor %}
+
+        <div class="section-header" style="margin-top:1.25rem;">
+            <h3>Featured Teams ({{ total_teams }} Total)</h3>
+            <a href="{{ url_for('view_teams') }}">All Teams &rarr;</a>
+        </div>
+        <div class="tabs" style="margin-bottom:0;">
+            {% for team in teams %}
+                <a class="tab" href="{{ url_for('view_teams', team=team.name) }}">{{ team.name }} ({{ team.sport }})</a>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+{% endblock %}

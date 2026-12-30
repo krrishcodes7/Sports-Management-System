@@ -1,17 +1,77 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Register</title>
-</head>
-<body>
-    <h1>Register for {{ sport }}</h1>
-    <form action="{{ url_for('register', sport=sport) }}" method="POST">
-        <label for="player_name">Player Name:</label>
-        <input type="text" id="player_name" name="player_name" required><br>
-        <input type="submit" value="Register">
-    </form>
-    <a href="{{ url_for('view_tournaments') }}">Back to Tournaments</a>
-</body>
-</html>
+{% extends "base.html" %}
+{% block title %}Register | Sports Tournament Management System{% endblock %}
+
+{% block content %}
+<div class="section-header">
+    <div>
+        <h1>Player &amp; Team Registration</h1>
+        <p style="color:var(--muted);">Join one of the {{ total_teams }} competing teams across {{ all_sports|length }} sports</p>
+    </div>
+    <a class="btn" href="{{ url_for('view_teams') }}">View {{ total_players }}+ Players &rarr;</a>
+</div>
+
+{% if message %}
+    <div class="alert alert-success">{{ message }}</div>
+{% endif %}
+
+<div class="grid-2">
+    <div class="card">
+        <h2>Register for {{ sport }}</h2>
+        <form action="{{ url_for('register', sport=sport) }}" method="POST">
+            <div class="form-group">
+                <label for="sport">Sport</label>
+                <select id="sport" name="sport">
+                    {% for s in all_sports %}
+                        <option value="{{ s }}" {% if s == sport %}selected{% endif %}>{{ s }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="form-group">
+                <label for="player_name">Player Name</label>
+                <input type="text" id="player_name" name="player_name" placeholder="Enter full name" required>
+            </div>
+            <div class="form-group">
+                <label for="team_name">Team</label>
+                <select id="team_name" name="team_name">
+                    {% for t in teams %}
+                        <option value="{{ t.name }}">{{ t.name }} ({{ t.sport }})</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="form-group">
+                <label for="role">Position / Role</label>
+                <input type="text" id="role" name="role" placeholder="e.g. Forward, Batsman, Singles" value="Player">
+            </div>
+            <button class="btn btn-primary" type="submit">Complete Registration</button>
+        </form>
+    </div>
+
+    <div class="card">
+        <h2>Recent {{ sport }} Registrations</h2>
+        {% if registrations %}
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Player</th>
+                            <th>Team</th>
+                            <th>Role</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for reg in registrations %}
+                        <tr>
+                            <td><strong>{{ reg.player_name }}</strong></td>
+                            <td>{{ reg.team_name }}</td>
+                            <td>{{ reg.role }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <p style="color:var(--muted);">No new registrations for {{ sport }} in this session yet. Submit the form to add a player!</p>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

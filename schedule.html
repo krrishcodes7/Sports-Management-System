@@ -1,20 +1,85 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Schedule</title>
-</head>
-<body>
-    <h1>Schedule for {{ sport }}</h1>
-    <ul>
-        {% for match in schedule %}
-            <li>{{ match.match }} - {{ match.date }} at {{ match.time }}</li>
-        {% endfor %}
-    </ul>
-    <a href="{{ url_for('view_tournaments') }}">Back to Tournaments</a>
-    {% if user and user.access_level == 'admin' %}
-        <a href="{{ url_for('manage_schedule', sport=sport) }}">Manage Schedule</a>
-    {% endif %}
-</body>
-</html>
+{% extends "base.html" %}
+{% block title %}Schedule - {{ sport }} | Sports Tournament Management System{% endblock %}
+
+{% block content %}
+<div class="section-header">
+    <h1>Schedule &mdash; {{ sport }}</h1>
+    <div class="btn-row">
+        {% if sport != 'All Sports' and user and user.access_level == 'admin' %}
+            <a class="btn btn-primary" href="{{ url_for('manage_schedule', sport=sport) }}">+ Add Match</a>
+        {% endif %}
+        <a class="btn" href="{{ url_for('view_brackets') }}">Brackets &rarr;</a>
+    </div>
+</div>
+
+<div class="tabs">
+    <a class="tab {% if sport == 'All Sports' %}active{% endif %}" href="{{ url_for('all_schedules') }}">All Sports</a>
+    {% for s in all_sports %}
+        <a class="tab {% if sport == s %}active{% endif %}" href="{{ url_for('view_schedule', sport=s) }}">{{ s }}</a>
+    {% endfor %}
+</div>
+
+{% if schedules_map %}
+    {% for s_name, matches in schedules_map.items() %}
+    <div class="card">
+        <div class="section-header">
+            <h2>{{ s_name }}</h2>
+            {% if user and user.access_level == 'admin' %}
+                <a class="btn" href="{{ url_for('manage_schedule', sport=s_name) }}">Manage</a>
+            {% endif %}
+        </div>
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Match</th>
+                        <th>Date</th>
+                        <th>Time</th>
+                        <th>Venue</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for m in matches %}
+                    <tr>
+                        <td><strong>{{ m.match }}</strong></td>
+                        <td>{{ m.date }}</td>
+                        <td>{{ m.time }}</td>
+                        <td>{{ m.venue }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+    {% endfor %}
+{% else %}
+    <div class="card">
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Match</th>
+                        <th>Date</th>
+                        <th>Time</th>
+                        <th>Venue</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for m in schedule %}
+                    <tr>
+                        <td><strong>{{ m.match }}</strong></td>
+                        <td>{{ m.date }}</td>
+                        <td>{{ m.time }}</td>
+                        <td>{{ m.venue }}</td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="4" style="text-align:center; color:var(--muted);">No matches scheduled yet.</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+{% endif %}
+{% endblock %}

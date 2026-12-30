@@ -1,21 +1,31 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Manage Schedule</title>
-</head>
-<body>
-    <h1>Manage Schedule for {{ sport }}</h1>
+{% extends "base.html" %}
+{% block title %}Manage Schedule - {{ sport }} | Sports Tournament Management System{% endblock %}
+
+{% block content %}
+<div class="section-header">
+    <h1>Manage Schedule &mdash; {{ sport }}</h1>
+    <a class="btn" href="{{ url_for('view_schedule', sport=sport) }}">&larr; Back to Schedule</a>
+</div>
+
+<div class="card" style="max-width:560px;">
     <form action="{{ url_for('manage_schedule', sport=sport) }}" method="POST">
-        <label for="match">Match:</label>
-        <input type="text" id="match" name="match" required><br>
-        <label for="date">Date:</label>
-        <input type="date" id="date" name="date" required><br>
-        <label for="time">Time:</label>
-        <input type="time" id="time" name="time" required><br>
-        <input type="submit" value="Add Match">
+        <div class="form-group">
+            <label for="match">Match</label>
+            <input type="text" id="match" name="match" placeholder="e.g. Falcons vs Titans" required>
+        </div>
+        <div class="form-group">
+            <label for="date">Date</label>
+            <input type="date" id="date" name="date" required>
+        </div>
+        <div class="form-group">
+            <label for="time">Time</label>
+            <input type="time" id="time" name="time" required>
+        </div>
+        <div class="form-group">
+            <label for="venue">Venue</label>
+            <input type="text" id="venue" name="venue" placeholder="e.g. Stadium A" value="Main Ground">
+        </div>
+        <button class="btn btn-primary" type="submit">Add Match</button>
     </form>
-    <a href="{{ url_for('view_schedule', sport=sport) }}">Back to Schedule</a>
-</body>
-</html>
+</div>
+{% endblock %}

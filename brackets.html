@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block title %}{{ sport }} Brackets | Sports Tournament Management System{% endblock %}
+
+{% block content %}
+<div class="section-header">
+    <div>
+        <h1>Tournament Brackets &mdash; {{ sport }}</h1>
+        <p style="color:var(--muted);">Champion: <strong style="color:var(--accent-2);">{{ bracket.champion }}</strong></p>
+    </div>
+    <a class="btn" href="{{ url_for('view_results') }}">Live Results &rarr;</a>
+</div>
+
+<div class="tabs">
+    {% for s in all_sports %}
+        <a class="tab {% if s == sport %}active{% endif %}" href="{{ url_for('view_brackets', sport=s) }}">{{ s }}</a>
+    {% endfor %}
+</div>
+
+<div class="bracket-grid">
+    {% for round in bracket.rounds %}
+    <div class="bracket-round">
+        <h3>{{ round.name }}</h3>
+        {% for m in round.matches %}
+        <div class="bracket-match">
+            <div class="bracket-team {% if m.winner == m.team1 %}winner{% endif %}">
+                <span>{{ m.team1 }}</span>
+                <span>{{ m.score1 }}</span>
+            </div>
+            <div class="bracket-team {% if m.winner == m.team2 %}winner{% endif %}">
+                <span>{{ m.team2 }}</span>
+                <span>{{ m.score2 }}</span>
+            </div>
+            <div class="match-meta">Winner: {{ m.winner }}</div>
+        </div>
+        {% endfor %}
+    </div>
+    {% endfor %}
+</div>
+{% endblock %}

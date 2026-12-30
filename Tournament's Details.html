@@ -1,34 +1,35 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>{{ tournament.name }} Details</title>
-</head>
-<body>
-    <h1>{{ tournament.name }} - {{ tournament.date }}</h1>
-    <h2>Winners</h2>
-    <ul>
-        {% for sport in tournament.sports %}
-            {% if sport.status == 'completed' %}
-                <li>{{ sport.name }}: {{ tournament.winners.get(sport.name, 'Not Announced') }}
-                    <a href="{{ url_for('generate_certificate_route', sport=sport.name) }}">Download Certificate</a>
-                </li>
-            {% endif %}
-        {% endfor %}
-    </ul>
-    <h2>Sports</h2>
-    <ul>
-        {% for sport in tournament.sports %}
-            <li>
-                <a href="{{ url_for('sport_details', sport=sport.name) }}">{{ sport.name }}</a>
-                {% if sport.status == 'ongoing' %}
-                    <a href="{{ url_for('register', sport=sport.name) }}">Register</a>
-                {% endif %}
-            </li>
-        {% endfor %}
-    </ul>
-    <a href="{{ url_for('view_tournaments') }}">Back to Tournaments</a>
-</body>
-</html>
+{% extends "base.html" %}
+{% block title %}{{ tournament.name }} | Sports Tournament Management System{% endblock %}
 
+{% block content %}
+<div class="section-header">
+    <div>
+        <h1>{{ tournament.name }}</h1>
+        <p style="color:var(--muted);">Start Date: {{ tournament.date }}</p>
+    </div>
+    <a class="btn" href="{{ url_for('view_tournaments') }}">&larr; All Tournaments</a>
+</div>
+
+<div class="grid-3">
+    {% for sport in tournament.sports %}
+    <div class="card">
+        <div class="section-header">
+            <h3>{{ sport.name }}</h3>
+            <span class="badge {% if sport.status == 'completed' %}badge-completed{% else %}badge-ongoing{% endif %}">
+                {{ sport.status }}
+            </span>
+        </div>
+        <p style="color:var(--muted); margin-bottom:0.85rem;">
+            Winner: <strong>{{ tournament.winners.get(sport.name, 'TBD') }}</strong>
+        </p>
+        <div class="btn-row">
+            <a class="btn btn-primary" href="{{ url_for('sport_details', sport=sport.name) }}">Details</a>
+            <a class="btn" href="{{ url_for('view_brackets', sport=sport.name) }}">Bracket</a>
+            {% if sport.status == 'completed' %}
+                <a class="btn btn-success" href="{{ url_for('generate_certificate_route', sport=sport.name) }}">Certificate PDF</a>
+            {% endif %}
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% endblock %}
